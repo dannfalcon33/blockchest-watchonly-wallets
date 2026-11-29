@@ -3,10 +3,26 @@
 import { usePreferences } from "@/features/settings/PreferencesProvider";
 import { formatQuantity, formatUsd, formatUtcTimestamp, shortenAddress } from "@/lib/utils/format";
 import type { ConsolidatedHoldingDto } from "@/services/portfolio/valuation";
+import styles from "@/components/dashboard/DashboardComponents.module.css";
 
 interface HoldingsTableProps {
   holdings: readonly ConsolidatedHoldingDto[];
   title?: string;
+}
+
+function getCoinBadgeClass(symbol: string): string {
+  switch (symbol.toUpperCase()) {
+    case "BTC":
+      return styles.coinBTC ?? "";
+    case "ETH":
+      return styles.coinETH ?? "";
+    case "SOL":
+      return styles.coinSOL ?? "";
+    case "BNB":
+      return styles.coinBNB ?? "";
+    default:
+      return "";
+  }
 }
 
 export function HoldingsTable({ holdings, title = "Asset Holdings" }: HoldingsTableProps) {
@@ -15,8 +31,13 @@ export function HoldingsTable({ holdings, title = "Asset Holdings" }: HoldingsTa
   return (
     <section className="panel" aria-label={title}>
       <div className="section-heading">
-        <h2 className="section-title">{title}</h2>
-        <span className="badge">{holdings.length} asset(s)</span>
+        <div className={styles.sectionTitleGroup}>
+          <span className={styles.sectionSlash} aria-hidden="true" />
+          <h2 className="section-title">{title}</h2>
+        </div>
+        <span className="badge mono">
+          {holdings.length} {holdings.length === 1 ? "asset" : "assets"}
+        </span>
       </div>
 
       <div className="table-scroll">
@@ -35,22 +56,35 @@ export function HoldingsTable({ holdings, title = "Asset Holdings" }: HoldingsTa
           <tbody>
             {holdings.map((asset) => {
               const isUnpriced = asset.priceUsd === null || asset.valueUsd === null;
+              const pctNum = asset.allocationPct ? Number(asset.allocationPct) : null;
+              const clampedPct =
+                pctNum !== null && Number.isFinite(pctNum)
+                  ? Math.max(0, Math.min(100, pctNum))
+                  : null;
 
               return (
                 <tr key={`${asset.network}:${asset.assetId}`}>
                   <td>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "0.15rem" }}>
-                      <strong>{asset.symbol}</strong>
-                      <span className="text-muted" style={{ fontSize: "0.78rem" }}>
-                        {asset.name}
-                        {asset.contractAddress
-                          ? ` · ${shortenAddress(asset.contractAddress, 6, 4)}`
-                          : " · Native"}
+                    <div className={styles.assetCell}>
+                      <span
+                        className={`${styles.coinBadge} ${getCoinBadgeClass(asset.symbol)}`}
+                        aria-hidden="true"
+                      >
+                        {asset.symbol.slice(0, 3).toUpperCase()}
                       </span>
+                      <div className={styles.assetMeta}>
+                        <strong className={styles.assetSymbol}>{asset.symbol}</strong>
+                        <span className={styles.assetSub}>
+                          {asset.name}
+                          {asset.contractAddress
+                            ? ` · ${shortenAddress(asset.contractAddress, 6, 4)}`
+                            : " · Native"}
+                        </span>
+                      </div>
                     </div>
                   </td>
                   <td>
-                    <span className="badge">{asset.network}</span>
+                    <span className="badge mono">{asset.network}</span>
                   </td>
                   <td className="text-right mono">
                     {formatQuantity(asset.quantity, { hidden: hideBalances })}
@@ -70,9 +104,23 @@ export function HoldingsTable({ holdings, title = "Asset Holdings" }: HoldingsTa
                     )}
                   </td>
                   <td className="text-right mono">
-                    {asset.allocationPct ? `${asset.allocationPct}%` : "—"}
+                    {asset.allocationPct ? (
+                      <div className={styles.weightCell}>
+                        <span>{asset.allocationPct}%</span>
+                        {clampedPct !== null ? (
+                          <span className={styles.weightTrack} aria-hidden="true">
+                            <span
+                              className={styles.weightFill}
+                              style={{ width: `${clampedPct}%` }}
+                            />
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : (
+                      "—"
+                    )}
                   </td>
-                  <td className="text-right mono text-muted" style={{ fontSize: "0.74rem" }}>
+                  <td className={`text-right mono ${styles.sourceCell}`}>
                     {asset.source}
                     {asset.priceTimestamp ? ` · ${formatUtcTimestamp(asset.priceTimestamp)}` : ""}
                   </td>

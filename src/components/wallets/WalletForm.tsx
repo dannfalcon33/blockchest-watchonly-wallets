@@ -5,6 +5,7 @@ import { CheckCircle2, Plus, ShieldAlert, ShieldCheck } from "lucide-react";
 import { validateWalletAddress } from "@/lib/validators/wallet-address";
 import type { NetworkSymbol, WalletCategoryId } from "@/types/portfolio-ui";
 import { WALLET_CATEGORIES, WALLET_NETWORKS, type WalletRecord } from "@/types/wallet";
+import styles from "@/components/dashboard/DashboardComponents.module.css";
 
 interface WalletFormProps {
   onCreated: (wallet: WalletRecord) => void;
@@ -83,14 +84,17 @@ export function WalletForm({ onCreated }: WalletFormProps) {
     <section className="panel" aria-label="Register watch-only public wallet">
       <div className="section-heading">
         <div>
-          <h2 className="section-title">Register Watch-Only Wallet</h2>
-          <p className="text-muted" style={{ margin: "0.2rem 0 0", fontSize: "0.82rem" }}>
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionSlash} aria-hidden="true" />
+            <h2 className="section-title">Register Watch-Only Wallet</h2>
+          </div>
+          <p className={styles.sectionSubtitle}>
             Public addresses only. BlockChest never accepts private keys, seed phrases, or signing
             permissions.
           </p>
         </div>
         <span className="badge badge-positive">
-          <ShieldCheck size={12} />
+          <ShieldCheck size={12} aria-hidden="true" />
           Neon Persisted
         </span>
       </div>
@@ -158,7 +162,7 @@ export function WalletForm({ onCreated }: WalletFormProps) {
           />
         </div>
 
-        <div className="field" style={{ gridColumn: "1 / -1" }}>
+        <div className={`field ${styles.formSpanFull}`}>
           <label htmlFor="wallet-address">Public Address (Watch-Only)</label>
           <input
             id="wallet-address"
@@ -176,20 +180,18 @@ export function WalletForm({ onCreated }: WalletFormProps) {
             spellCheck={false}
             required
           />
-          <span className="text-muted" style={{ fontSize: "0.76rem" }}>
-            {selectedNetworkMeta.formatHint}
-          </span>
+          <span className={styles.formHint}>{selectedNetworkMeta.formatHint}</span>
 
           {liveValidation ? (
-            <div style={{ marginTop: "0.25rem" }}>
+            <div className={styles.formValidationRow}>
               {liveValidation.valid ? (
                 <span className="badge badge-positive">
-                  <CheckCircle2 size={12} />
+                  <CheckCircle2 size={12} aria-hidden="true" />
                   Valid {liveValidation.format}
                 </span>
               ) : (
                 <span className="badge badge-negative" role="alert">
-                  <ShieldAlert size={12} />
+                  <ShieldAlert size={12} aria-hidden="true" />
                   {liveValidation.error}
                 </span>
               )}
@@ -198,36 +200,25 @@ export function WalletForm({ onCreated }: WalletFormProps) {
         </div>
 
         {serverError ? (
-          <p className="auth-error" role="alert" style={{ gridColumn: "1 / -1" }}>
+          <p className={`auth-error ${styles.formSpanFull}`} role="alert">
             {serverError}
           </p>
         ) : null}
 
         {successMessage ? (
-          <p
-            role="status"
-            style={{
-              gridColumn: "1 / -1",
-              margin: 0,
-              padding: "0.6rem 0.75rem",
-              borderRadius: "var(--radius-sm)",
-              border: "1px solid rgba(0, 214, 143, 0.4)",
-              background: "var(--color-positive-muted)",
-              color: "var(--color-positive)",
-              fontSize: "0.84rem",
-            }}
-          >
-            {successMessage}
+          <p role="status" className={`${styles.syncNotice} ${styles.formSpanFull}`}>
+            <CheckCircle2 size={15} aria-hidden="true" />
+            <span>{successMessage}</span>
           </p>
         ) : null}
 
-        <div style={{ gridColumn: "1 / -1", display: "flex", gap: "0.75rem", alignItems: "center" }}>
+        <div className={styles.formActions}>
           <button
             type="submit"
             className="btn-primary"
             disabled={submitting || !label.trim() || !liveValidation?.valid}
           >
-            <Plus size={15} />
+            <Plus size={15} aria-hidden="true" />
             <span>{submitting ? "Saving to Neon..." : "Add Watch-Only Wallet"}</span>
           </button>
         </div>

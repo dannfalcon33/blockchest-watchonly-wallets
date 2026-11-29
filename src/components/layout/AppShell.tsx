@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import {
@@ -30,8 +30,31 @@ function AppShellInner({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { preferenceError } = usePreferences();
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   return (
     <div className={styles.shell}>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       {mobileMenuOpen ? (
         <div
           className={styles.backdrop}
@@ -46,18 +69,21 @@ function AppShellInner({
         <Topbar
           username={username}
           email={email}
+          menuOpen={mobileMenuOpen}
           onOpenMenu={() => setMobileMenuOpen(true)}
         />
 
         {preferenceError ? (
-          <div style={{ padding: "0.75rem var(--space-container) 0" }}>
+          <div className={styles.preferenceBanner}>
             <p className="auth-error" role="alert">
               {preferenceError}
             </p>
           </div>
         ) : null}
 
-        <main className={styles.content}>{children}</main>
+        <main id="main-content" tabIndex={-1} className={styles.content}>
+          {children}
+        </main>
       </div>
     </div>
   );

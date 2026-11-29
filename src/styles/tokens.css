@@ -1,162 +1,164 @@
 /* ==========================================================================
-   BLOCKCHEST — Design System Tokens & 5 Theme Presets
-   Cyberpunk Financial Terminal (CSS Custom Properties + clamp() responsive)
+   BLOCKCHEST — Design System Tokens (Cyberpunk Industrial + Financial HUD)
+   Single source of truth for base surfaces, typography, spacing, depth & motion.
+   Theme-specific accent overrides live centrally in ./themes.css.
    ========================================================================== */
 
-:root,
-[data-theme="CRIMSON_PROTOCOL"] {
+:root {
   color-scheme: dark;
 
-  --bg-primary: #08090d;
-  --bg-surface: #11141b;
-  --bg-elevated: #171b24;
-  --bg-hover: #1d222e;
+  /* ---- Base Surfaces (shared across all 5 themes for BlockChest identity) ---- */
+  --bc-bg: #07090d;
+  --bc-bg-elevated: #0b0e14;
+  --bc-surface: #10151d;
+  --bc-surface-raised: #151c26;
+  --bc-surface-hover: #1a2330;
 
-  --accent-primary: #d7192d;
-  --accent-secondary: #ff4655;
-  --accent-muted: rgba(215, 25, 45, 0.14);
-  --accent-border: rgba(255, 70, 85, 0.4);
+  /* ---- Brand Crimson & Technical HUD Cyan ---- */
+  --bc-crimson: #f0203d;
+  --bc-crimson-bright: #ff304f;
+  --bc-crimson-deep: #a90f2a;
+  --bc-crimson-soft: rgba(240, 32, 61, 0.14);
 
-  --text-primary: #f2f3f5;
-  --text-secondary: #9299a7;
-  --text-muted: #676e7c;
+  --bc-cyan: #36d9f5;
+  --bc-cyan-soft: rgba(54, 217, 245, 0.12);
+  --bc-border-cyan: rgba(54, 217, 245, 0.35);
+  --bc-glow-cyan: 0 0 16px rgba(54, 217, 245, 0.14);
 
-  --border-subtle: #242a35;
-  --border-strong: #323a49;
+  /* ---- Semantic Status Colors (WCAG AA verified on #10151D / #151C26) ---- */
+  --bc-positive: #00d69a;
+  --bc-positive-soft: rgba(0, 214, 154, 0.14);
+  --bc-border-positive: rgba(0, 214, 154, 0.38);
 
-  --color-positive: #00d68f;
-  --color-positive-muted: rgba(0, 214, 143, 0.14);
-  --color-negative: #ff4655;
-  --color-negative-muted: rgba(255, 70, 85, 0.14);
-  --color-warning: #f59e0b;
-  --color-warning-muted: rgba(245, 158, 11, 0.14);
+  --bc-negative: #ff4058;
+  --bc-negative-soft: rgba(255, 64, 88, 0.14);
+  --bc-border-negative: rgba(255, 64, 88, 0.4);
 
-  --chart-1: #ff4655;
-  --chart-2: #38bdf8;
-  --chart-3: #a78bfa;
-  --chart-4: #f59e0b;
-  --chart-5: #00d68f;
-}
+  --bc-warning: #ffb84d;
+  --bc-warning-soft: rgba(255, 184, 77, 0.14);
+  --bc-border-warning: rgba(255, 184, 77, 0.38);
 
-[data-theme="CYBER_GREEN"] {
-  --bg-primary: #060b09;
-  --bg-surface: #0d1512;
-  --bg-elevated: #13201b;
-  --bg-hover: #192923;
+  --bc-info: #62b8ff;
+  --bc-info-soft: rgba(98, 184, 255, 0.14);
+  --bc-border-info: rgba(98, 184, 255, 0.36);
 
-  --accent-primary: #00c87a;
-  --accent-secondary: #2ef2a0;
-  --accent-muted: rgba(0, 200, 122, 0.14);
-  --accent-border: rgba(46, 242, 160, 0.38);
+  /* ---- Text Hierarchy (WCAG AA >= 4.5:1 for primary, secondary & muted) ---- */
+  --bc-text-primary: #f3f5f8;
+  --bc-text-secondary: #a1acbc;
+  --bc-text-muted: #7a8699;
+  --bc-text-disabled: #46505e;
 
-  --text-primary: #eef7f2;
-  --text-secondary: #8ea79b;
-  --text-muted: #5e746a;
+  /* ---- Structural Borders & Depth ---- */
+  --bc-border: #242d3a;
+  --bc-border-strong: #354255;
+  --bc-border-inner: rgba(255, 255, 255, 0.04);
 
-  --border-subtle: #1d2e26;
-  --border-strong: #2a4237;
+  --bc-shadow-panel: 0 12px 36px rgba(0, 0, 0, 0.32);
+  --bc-shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.46);
+  --bc-grid-line: rgba(161, 172, 188, 0.032);
 
-  --chart-1: #00c87a;
-  --chart-2: #38bdf8;
-  --chart-3: #f59e0b;
-  --chart-4: #a78bfa;
-  --chart-5: #2ef2a0;
-}
+  /* ---- Typography Families ---- */
+  --bc-font-family-display:
+    var(--font-rajdhani), var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --bc-font-family-body:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bc-font-family-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-[data-theme="ELECTRIC_BLUE"] {
-  --bg-primary: #070a12;
-  --bg-surface: #0f1522;
-  --bg-elevated: #161f31;
-  --bg-hover: #1d283f;
+  /* ---- Typography Scale ---- */
+  --bc-font-display: clamp(1.65rem, 2.4vw, 2.35rem);
+  --bc-font-heading: clamp(1rem, 1.2vw, 1.2rem);
+  --bc-font-body: 0.875rem;
+  --bc-font-caption: 0.75rem;
+  --bc-font-metric: clamp(2rem, 3.4vw, 3rem);
+  --bc-font-mono: 0.8125rem;
 
-  --accent-primary: #2563eb;
-  --accent-secondary: #38bdf8;
-  --accent-muted: rgba(37, 99, 235, 0.16);
-  --accent-border: rgba(56, 189, 248, 0.4);
+  /* ---- Spacing Scale (4px multiples) ---- */
+  --bc-space-1: 0.25rem;
+  --bc-space-2: 0.5rem;
+  --bc-space-3: 0.75rem;
+  --bc-space-4: 1rem;
+  --bc-space-5: 1.25rem;
+  --bc-space-6: 1.5rem;
+  --bc-space-8: 2rem;
+  --bc-space-10: 2.5rem;
+  --bc-space-12: 3rem;
 
-  --text-primary: #f0f4fa;
-  --text-secondary: #8e9cb4;
-  --text-muted: #61708a;
+  /* Fluid container / layout spacing */
+  --bc-space-container: clamp(1rem, 2.4vw, 2rem);
+  --bc-space-grid: clamp(0.75rem, 1.4vw, 1.25rem);
+  --bc-space-card: clamp(1rem, 1.6vw, 1.5rem);
 
-  --border-subtle: #202a40;
-  --border-strong: #2d3b59;
+  /* ---- Radii & Geometry ---- */
+  --bc-radius-xs: 5px;
+  --bc-radius-sm: 6px;
+  --bc-radius-md: 10px;
+  --bc-radius-lg: 12px;
+  --bc-radius-pill: 999px;
 
-  --chart-1: #38bdf8;
-  --chart-2: #60a5fa;
-  --chart-3: #00d68f;
-  --chart-4: #a78bfa;
-  --chart-5: #f59e0b;
-}
+  /* ---- Shell Dimensions ---- */
+  --bc-sidebar-width: 248px;
+  --bc-topbar-height: 64px;
+  --bc-content-max: 1440px;
 
-[data-theme="VIOLET_MATRIX"] {
-  --bg-primary: #090710;
-  --bg-surface: #131020;
-  --bg-elevated: #1b162d;
-  --bg-hover: #241e3b;
+  /* ---- Motion Design (Pure CSS — no GSAP) ---- */
+  --bc-motion-fast: 140ms;
+  --bc-motion-normal: 200ms;
+  --bc-motion-slow: 280ms;
+  --bc-ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  --accent-primary: #8b5cf6;
-  --accent-secondary: #c084fc;
-  --accent-muted: rgba(139, 92, 246, 0.16);
-  --accent-border: rgba(192, 132, 252, 0.4);
+  /* ========================================================================
+     Compatibility Aliases (bridge existing component modules to --bc-*)
+     ======================================================================== */
+  --bg-primary: var(--bc-bg);
+  --bg-surface: var(--bc-surface);
+  --bg-elevated: var(--bc-surface-raised);
+  --bg-hover: var(--bc-surface-hover);
 
-  --text-primary: #f4f2fa;
-  --text-secondary: #9a94b4;
-  --text-muted: #6c6587;
+  --accent-primary: var(--bc-accent);
+  --accent-secondary: var(--bc-accent-text);
+  --accent-muted: var(--bc-accent-soft);
+  --accent-border: var(--bc-border-accent);
 
-  --border-subtle: #27213d;
-  --border-strong: #372f54;
+  --text-primary: var(--bc-text-primary);
+  --text-secondary: var(--bc-text-secondary);
+  --text-muted: var(--bc-text-muted);
 
-  --chart-1: #c084fc;
-  --chart-2: #38bdf8;
-  --chart-3: #00d68f;
-  --chart-4: #f59e0b;
-  --chart-5: #f472b6;
-}
+  --border-subtle: var(--bc-border);
+  --border-strong: var(--bc-border-strong);
 
-[data-theme="AMBER_TERMINAL"] {
-  --bg-primary: #0b0906;
-  --bg-surface: #16130d;
-  --bg-elevated: #201b13;
-  --bg-hover: #2a2319;
+  --color-positive: var(--bc-positive);
+  --color-positive-muted: var(--bc-positive-soft);
+  --color-negative: var(--bc-negative);
+  --color-negative-muted: var(--bc-negative-soft);
+  --color-warning: var(--bc-warning);
+  --color-warning-muted: var(--bc-warning-soft);
 
-  --accent-primary: #f59e0b;
-  --accent-secondary: #fbbf24;
-  --accent-muted: rgba(245, 158, 11, 0.15);
-  --accent-border: rgba(251, 191, 36, 0.4);
+  --chart-1: var(--bc-chart-1);
+  --chart-2: var(--bc-chart-2);
+  --chart-3: var(--bc-chart-3);
+  --chart-4: var(--bc-chart-4);
+  --chart-5: var(--bc-chart-5);
 
-  --text-primary: #f7f4ec;
-  --text-secondary: #a69b87;
-  --text-muted: #766c5a;
+  --font-display: var(--bc-font-family-display);
+  --font-sans: var(--bc-font-family-body);
+  --font-mono: var(--bc-font-family-mono);
 
-  --border-subtle: #2e271c;
-  --border-strong: #423828;
+  --space-container: var(--bc-space-container);
+  --space-grid: var(--bc-space-grid);
+  --space-card: var(--bc-space-card);
 
-  --chart-1: #fbbf24;
-  --chart-2: #00d68f;
-  --chart-3: #38bdf8;
-  --chart-4: #fb7185;
-  --chart-5: #c084fc;
-}
+  --text-title: var(--bc-font-display);
+  --text-kpi: var(--bc-font-metric);
+  --text-section: var(--bc-font-heading);
 
-:root {
-  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-sm: var(--bc-radius-sm);
+  --radius-md: var(--bc-radius-md);
+  --radius-lg: var(--bc-radius-lg);
 
-  --space-container: clamp(1rem, 2.5vw, 2rem);
-  --space-grid: clamp(0.75rem, 1.5vw, 1.25rem);
-  --space-card: clamp(1rem, 1.75vw, 1.5rem);
+  --sidebar-width: var(--bc-sidebar-width);
+  --topbar-height: var(--bc-topbar-height);
 
-  --text-title: clamp(1.35rem, 2.2vw, 2rem);
-  --text-kpi: clamp(1.75rem, 3.2vw, 2.75rem);
-  --text-section: clamp(0.95rem, 1.15vw, 1.1rem);
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-
-  --sidebar-width: 248px;
-  --topbar-height: 64px;
-
-  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
-  --transition-theme: 220ms ease;
+  --transition-fast: var(--bc-motion-fast) var(--bc-ease-standard);
+  --transition-theme: var(--bc-motion-normal) var(--bc-ease-standard);
 }

@@ -1,0 +1,116 @@
+/* ==========================================================================
+   BLOCKCHEST — Central Theme Presets (5 Themes)
+   All 5 themes share the unified dark industrial surfaces from tokens.css
+   and override only semantic accents, emphasis borders, localized glow,
+   on-accent contrast text, and chart channels.
+   ========================================================================== */
+
+/* 01. Crimson Protocol (Default) */
+:root,
+[data-theme="CRIMSON_PROTOCOL"] {
+  --bc-accent: #f0203d;
+  --bc-accent-bright: #ff304f;
+  --bc-accent-deep: #a90f2a;
+  --bc-accent-fill: #d11834;
+  --bc-accent-fill-hover: #e61e3b;
+  --bc-accent-text: #ff546c;
+  --bc-on-accent: #ffffff;
+  --bc-accent-soft: rgba(240, 32, 61, 0.14);
+  --bc-border-accent: rgba(240, 32, 61, 0.55);
+  --bc-glow-accent: 0 0 18px rgba(240, 32, 61, 0.18);
+  --bc-ambient-accent: rgba(240, 32, 61, 0.12);
+
+  /* Semantic crimson aliases (track active theme while defaulting to Crimson) */
+  --bc-border-crimson: var(--bc-border-accent);
+  --bc-glow-crimson: var(--bc-glow-accent);
+
+  --bc-chart-1: #ff304f;
+  --bc-chart-2: #36d9f5;
+  --bc-chart-3: #a78bfa;
+  --bc-chart-4: #ffb84d;
+  --bc-chart-5: #00d69a;
+}
+
+/* 02. Cyber Green */
+[data-theme="CYBER_GREEN"] {
+  --bc-accent: #00d69a;
+  --bc-accent-bright: #2ef2a0;
+  --bc-accent-deep: #008c63;
+  --bc-accent-fill: #00c98a;
+  --bc-accent-fill-hover: #24e3a2;
+  --bc-accent-text: #2ef2a0;
+  --bc-on-accent: #07090d;
+  --bc-accent-soft: rgba(0, 214, 154, 0.14);
+  --bc-border-accent: rgba(0, 214, 154, 0.52);
+  --bc-glow-accent: 0 0 18px rgba(0, 214, 154, 0.16);
+  --bc-ambient-accent: rgba(0, 214, 154, 0.11);
+
+  --bc-chart-1: #00d69a;
+  --bc-chart-2: #36d9f5;
+  --bc-chart-3: #ffb84d;
+  --bc-chart-4: #a78bfa;
+  --bc-chart-5: #2ef2a0;
+}
+
+/* 03. Electric Blue */
+[data-theme="ELECTRIC_BLUE"] {
+  --bc-accent: #2f81f7;
+  --bc-accent-bright: #36d9f5;
+  --bc-accent-deep: #1d4ed8;
+  --bc-accent-fill: #1d4ed8;
+  --bc-accent-fill-hover: #2563eb;
+  --bc-accent-text: #62b8ff;
+  --bc-on-accent: #ffffff;
+  --bc-accent-soft: rgba(47, 129, 247, 0.16);
+  --bc-border-accent: rgba(54, 217, 245, 0.48);
+  --bc-glow-accent: 0 0 18px rgba(47, 129, 247, 0.18);
+  --bc-ambient-accent: rgba(47, 129, 247, 0.13);
+
+  --bc-chart-1: #36d9f5;
+  --bc-chart-2: #62b8ff;
+  --bc-chart-3: #00d69a;
+  --bc-chart-4: #a78bfa;
+  --bc-chart-5: #ffb84d;
+}
+
+/* 04. Violet Matrix */
+[data-theme="VIOLET_MATRIX"] {
+  --bc-accent: #8b5cf6;
+  --bc-accent-bright: #c084fc;
+  --bc-accent-deep: #6d28d9;
+  --bc-accent-fill: #6d28d9;
+  --bc-accent-fill-hover: #7c3aed;
+  --bc-accent-text: #c49bff;
+  --bc-on-accent: #ffffff;
+  --bc-accent-soft: rgba(139, 92, 246, 0.16);
+  --bc-border-accent: rgba(192, 132, 252, 0.48);
+  --bc-glow-accent: 0 0 18px rgba(139, 92, 246, 0.18);
+  --bc-ambient-accent: rgba(139, 92, 246, 0.13);
+
+  --bc-chart-1: #c084fc;
+  --bc-chart-2: #36d9f5;
+  --bc-chart-3: #00d69a;
+  --bc-chart-4: #ffb84d;
+  --bc-chart-5: #f472b6;
+}
+
+/* 05. Amber Terminal */
+[data-theme="AMBER_TERMINAL"] {
+  --bc-accent: #f59e0b;
+  --bc-accent-bright: #fbbf24;
+  --bc-accent-deep: #b45309;
+  --bc-accent-fill: #f59e0b;
+  --bc-accent-fill-hover: #fbbf24;
+  --bc-accent-text: #fbbf24;
+  --bc-on-accent: #07090d;
+  --bc-accent-soft: rgba(245, 158, 11, 0.15);
+  --bc-border-accent: rgba(251, 191, 36, 0.5);
+  --bc-glow-accent: 0 0 18px rgba(245, 158, 11, 0.16);
+  --bc-ambient-accent: rgba(245, 158, 11, 0.11);
+
+  --bc-chart-1: #fbbf24;
+  --bc-chart-2: #00d69a;
+  --bc-chart-3: #36d9f5;
+  --bc-chart-4: #ff4058;
+  --bc-chart-5: #c084fc;
+}

@@ -35,6 +35,36 @@ const CATEGORY_LABELS: Record<WalletCategoryId, string> = {
   OTHER: "Other",
 };
 
+function getCategoryBadgeClass(category: WalletCategoryId): string {
+  switch (category) {
+    case "COLD_STORAGE":
+      return "badge-cyan";
+    case "TRADING":
+      return "badge-accent";
+    case "SAVINGS":
+      return "badge-positive";
+    case "VAULT":
+      return "badge-info";
+    default:
+      return "";
+  }
+}
+
+function getNetworkCoinClass(network: string): string {
+  switch (network.toUpperCase()) {
+    case "BTC":
+      return styles.coinBTC ?? "";
+    case "ETH":
+      return styles.coinETH ?? "";
+    case "SOL":
+      return styles.coinSOL ?? "";
+    case "BNB":
+      return styles.coinBNB ?? "";
+    default:
+      return "";
+  }
+}
+
 export function WalletList({
   wallets,
   liveBalancesByWalletId = {},
@@ -175,284 +205,281 @@ export function WalletList({
         </p>
       ) : null}
 
-      {Object.entries(grouped).map(([category, groupWallets]) => (
-        <section key={category} className="page-stack" aria-label={`Category ${category}`}>
-          <div className="section-heading" style={{ marginBottom: 0 }}>
-            <h2 className="section-title">
-              {CATEGORY_LABELS[category as WalletCategoryId] ?? category}
-            </h2>
-            <span className="badge">{groupWallets.length} wallet(s)</span>
-          </div>
+      {Object.entries(grouped).map(([category, groupWallets]) => {
+        const catId = category as WalletCategoryId;
+        const catLabel = CATEGORY_LABELS[catId] ?? category;
 
-          <div className={styles.walletCardGrid}>
-            {groupWallets.map((wallet) => {
-              const isEditing = editingId === wallet.id;
-              const isBusy = busyId === wallet.id;
-              const isArchived = Boolean(wallet.archivedAt);
+        return (
+          <section key={category} className="page-stack" aria-label={`Category ${catLabel}`}>
+            <div className={`section-heading ${styles.walletGroupHeading}`}>
+              <div className={styles.sectionTitleGroup}>
+                <span className={styles.sectionSlash} aria-hidden="true" />
+                <h2 className="section-title">{catLabel}</h2>
+                <span className={`badge ${getCategoryBadgeClass(catId)}`}>{catLabel}</span>
+              </div>
+              <span className="badge mono">
+                {groupWallets.length} {groupWallets.length === 1 ? "wallet" : "wallets"}
+              </span>
+            </div>
 
-              return (
-                <article key={wallet.id} className={`panel ${styles.walletCard}`}>
-                  {isEditing ? (
-                    <form
-                      onSubmit={(e) => void handleSaveEdit(e, wallet.id)}
-                      className="auth-form"
-                    >
-                      <div className={styles.priceCardHeader}>
-                        <strong>Edit Wallet</strong>
-                        <button
-                          type="button"
-                          className="btn-ghost"
-                          onClick={() => setEditingId(null)}
-                          disabled={isBusy}
-                          aria-label="Cancel edit"
-                        >
-                          <X size={15} />
-                        </button>
-                      </div>
+            <div className={styles.walletCardGrid}>
+              {groupWallets.map((wallet) => {
+                const isEditing = editingId === wallet.id;
+                const isBusy = busyId === wallet.id;
+                const isArchived = Boolean(wallet.archivedAt);
 
-                      <div className="field">
-                        <label htmlFor={`edit-label-${wallet.id}`}>Label</label>
-                        <input
-                          id={`edit-label-${wallet.id}`}
-                          type="text"
-                          value={editLabel}
-                          onChange={(e) => setEditLabel(e.target.value)}
-                          disabled={isBusy}
-                          required
-                          maxLength={64}
-                        />
-                      </div>
-
-                      <div className="field">
-                        <label htmlFor={`edit-category-${wallet.id}`}>Category</label>
-                        <select
-                          id={`edit-category-${wallet.id}`}
-                          value={editCategory}
-                          onChange={(e) => setEditCategory(e.target.value as WalletCategoryId)}
-                          disabled={isBusy}
-                        >
-                          {WALLET_CATEGORIES.map((cat) => (
-                            <option key={cat.id} value={cat.id}>
-                              {cat.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="field">
-                        <label htmlFor={`edit-notes-${wallet.id}`}>Notes</label>
-                        <input
-                          id={`edit-notes-${wallet.id}`}
-                          type="text"
-                          value={editNotes}
-                          onChange={(e) => setEditNotes(e.target.value)}
-                          disabled={isBusy}
-                          maxLength={280}
-                        />
-                      </div>
-
-                      <div style={{ display: "flex", gap: "0.5rem" }}>
-                        <button type="submit" className="btn-primary" disabled={isBusy}>
-                          {isBusy ? "Saving..." : "Save"}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-secondary"
-                          onClick={() => setEditingId(null)}
-                          disabled={isBusy}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <>
-                      <div className={styles.priceCardHeader}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                          <strong>{wallet.label}</strong>
-                          <span className="badge">{wallet.network}</span>
+                return (
+                  <article key={wallet.id} className={`panel ${styles.walletCard}`}>
+                    {isEditing ? (
+                      <form
+                        onSubmit={(e) => void handleSaveEdit(e, wallet.id)}
+                        className="auth-form"
+                      >
+                        <div className={styles.priceCardHeader}>
+                          <strong>Edit Wallet</strong>
+                          <button
+                            type="button"
+                            className="btn-ghost"
+                            onClick={() => setEditingId(null)}
+                            disabled={isBusy}
+                            aria-label="Cancel edit"
+                          >
+                            <X size={15} aria-hidden="true" />
+                          </button>
                         </div>
-                        <span className={`badge ${isArchived ? "badge-warning" : "badge-positive"}`}>
-                          {isArchived ? "Archived" : "Active"}
-                        </span>
-                      </div>
 
-                      <div className={styles.walletAddressRow}>
-                        <span className="mono" title={wallet.address}>
-                          {shortenAddress(wallet.address, 12, 8)}
-                        </span>
-                        <button
-                          type="button"
-                          className="btn-ghost"
-                          onClick={() => void handleCopy(wallet)}
-                          aria-label={`Copy public address for ${wallet.label}`}
-                        >
-                          {copiedId === wallet.id ? <Check size={14} /> : <Copy size={14} />}
-                        </button>
-                      </div>
+                        <div className="field">
+                          <label htmlFor={`edit-label-${wallet.id}`}>Label</label>
+                          <input
+                            id={`edit-label-${wallet.id}`}
+                            type="text"
+                            value={editLabel}
+                            onChange={(e) => setEditLabel(e.target.value)}
+                            disabled={isBusy}
+                            required
+                            maxLength={64}
+                          />
+                        </div>
 
-                      {wallet.notes ? (
-                        <p className="text-muted" style={{ margin: 0, fontSize: "0.82rem" }}>
-                          {wallet.notes}
-                        </p>
-                      ) : null}
+                        <div className="field">
+                          <label htmlFor={`edit-category-${wallet.id}`}>Category</label>
+                          <select
+                            id={`edit-category-${wallet.id}`}
+                            value={editCategory}
+                            onChange={(e) => setEditCategory(e.target.value as WalletCategoryId)}
+                            disabled={isBusy}
+                          >
+                            {WALLET_CATEGORIES.map((cat) => (
+                              <option key={cat.id} value={cat.id}>
+                                {cat.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
-                      {(() => {
-                        const live = liveBalancesByWalletId[wallet.id];
-                        if (!live) {
-                          return null;
-                        }
-                        if (live.status === "error") {
-                          return (
-                            <div
-                              role="alert"
-                              style={{
-                                padding: "0.55rem 0.7rem",
-                                borderRadius: "var(--radius-sm)",
-                                border: "1px solid rgba(255, 70, 85, 0.4)",
-                                background: "var(--color-negative-muted)",
-                                fontSize: "0.78rem",
-                              }}
+                        <div className="field">
+                          <label htmlFor={`edit-notes-${wallet.id}`}>Notes</label>
+                          <input
+                            id={`edit-notes-${wallet.id}`}
+                            type="text"
+                            value={editNotes}
+                            onChange={(e) => setEditNotes(e.target.value)}
+                            disabled={isBusy}
+                            maxLength={280}
+                          />
+                        </div>
+
+                        <div className={styles.inlineActions}>
+                          <button type="submit" className="btn-primary" disabled={isBusy}>
+                            {isBusy ? "Saving..." : "Save"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={() => setEditingId(null)}
+                            disabled={isBusy}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <div className={styles.priceCardHeader}>
+                          <div className={styles.walletIdentity}>
+                            <span
+                              className={`${styles.coinBadge} ${getNetworkCoinClass(wallet.network)}`}
+                              aria-hidden="true"
                             >
-                              <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                                <strong className="text-negative">Provider Error ({live.provider})</strong>
-                                <span className="mono text-muted">{formatUtcTimestamp(live.fetchedAt)}</span>
+                              {wallet.network}
+                            </span>
+                            <strong className={styles.walletLabel}>{wallet.label}</strong>
+                            <span className="badge mono">{wallet.network}</span>
+                          </div>
+                          <span className={`badge ${isArchived ? "badge-warning" : "badge-positive"}`}>
+                            {isArchived ? "Archived" : "Active"}
+                          </span>
+                        </div>
+
+                        <div className={styles.walletAddressRow}>
+                          <span className={`mono ${styles.walletAddressText}`} title={wallet.address}>
+                            {shortenAddress(wallet.address, 12, 8)}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn-ghost"
+                            onClick={() => void handleCopy(wallet)}
+                            aria-label={`Copy public address for ${wallet.label}`}
+                            title={copiedId === wallet.id ? "Copied" : "Copy full public address"}
+                          >
+                            {copiedId === wallet.id ? (
+                              <Check size={14} aria-hidden="true" />
+                            ) : (
+                              <Copy size={14} aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+
+                        {wallet.notes ? <p className={styles.walletNotes}>{wallet.notes}</p> : null}
+
+                        {(() => {
+                          const live = liveBalancesByWalletId[wallet.id];
+                          if (!live) {
+                            return null;
+                          }
+                          if (live.status === "error") {
+                            return (
+                              <div role="alert" className={styles.walletBalanceError}>
+                                <div className={styles.walletBalanceHeader}>
+                                  <strong className="text-negative">
+                                    Provider Error ({live.provider})
+                                  </strong>
+                                  <span className={`mono ${styles.walletBalanceTimestamp}`}>
+                                    {formatUtcTimestamp(live.fetchedAt)}
+                                  </span>
+                                </div>
+                                <p className={styles.walletBalanceErrorMsg}>
+                                  {live.error ?? "Balance unavailable (not treated as zero)."}
+                                </p>
                               </div>
-                              <p style={{ margin: "0.25rem 0 0", color: "var(--text-primary)" }}>
-                                {live.error ?? "Balance unavailable (not treated as zero)."}
-                              </p>
+                            );
+                          }
+
+                          return (
+                            <div className={styles.walletBalanceBox}>
+                              <div className={styles.walletBalanceHeader}>
+                                <span className="badge badge-positive">
+                                  {live.provider} · {live.fromCache ? "Cached" : "Live"}
+                                </span>
+                                <span className={`mono ${styles.walletBalanceTimestamp}`}>
+                                  {formatUtcTimestamp(live.fetchedAt)}
+                                </span>
+                              </div>
+
+                              {live.assets.map((asset) => (
+                                <div key={asset.assetId} className={styles.walletAssetRow}>
+                                  <span>
+                                    <strong>{asset.symbol}</strong>{" "}
+                                    <span className={styles.walletAssetName}>{asset.name}</span>
+                                  </span>
+                                  <span className={`mono ${styles.walletAssetAmount}`}>
+                                    {formatQuantity(asset.balance, { hidden: hideBalances })}{" "}
+                                    {asset.symbol}
+                                  </span>
+                                </div>
+                              ))}
+
+                              {live.metadata?.unconfirmedBalance ? (
+                                <span className={`mono ${styles.walletMempoolNote}`}>
+                                  Unconfirmed mempool delta: {live.metadata.unconfirmedBalance} BTC
+                                </span>
+                              ) : null}
                             </div>
                           );
-                        }
+                        })()}
 
-                        return (
-                          <div
-                            style={{
-                              padding: "0.6rem 0.75rem",
-                              borderRadius: "var(--radius-sm)",
-                              border: "1px solid var(--border-subtle)",
-                              background: "var(--bg-elevated)",
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: "0.4rem",
-                            }}
-                          >
-                            <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
-                              <span className="badge badge-positive">
-                                {live.provider} · {live.fromCache ? "Cached" : "Live"}
-                              </span>
-                              <span className="mono text-muted" style={{ fontSize: "0.72rem" }}>
-                                {formatUtcTimestamp(live.fetchedAt)}
-                              </span>
-                            </div>
+                        <div className={styles.walletFooter}>
+                          <span className={`mono ${styles.walletFooterMeta}`}>
+                            {wallet.snapshotsCount} snapshot(s) · Added{" "}
+                            {formatUtcTimestamp(wallet.createdAt)}
+                          </span>
 
-                            {live.assets.map((asset) => (
-                              <div
-                                key={asset.assetId}
-                                style={{
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                  alignItems: "baseline",
-                                  gap: "0.5rem",
-                                  fontSize: "0.86rem",
-                                }}
-                              >
-                                <span>
-                                  <strong>{asset.symbol}</strong>{" "}
-                                  <span className="text-muted" style={{ fontSize: "0.76rem" }}>
-                                    {asset.name}
-                                  </span>
-                                </span>
-                                <span className="mono" style={{ fontWeight: 700 }}>
-                                  {formatQuantity(asset.balance, { hidden: hideBalances })}{" "}
-                                  {asset.symbol}
-                                </span>
-                              </div>
-                            ))}
-
-                            {live.metadata?.unconfirmedBalance ? (
-                              <span className="text-muted mono" style={{ fontSize: "0.73rem" }}>
-                                Unconfirmed mempool delta: {live.metadata.unconfirmedBalance} BTC
-                              </span>
-                            ) : null}
-                          </div>
-                        );
-                      })()}
-
-                      <div className={styles.priceCardHeader} style={{ flexWrap: "wrap" }}>
-                        <span className="text-muted mono" style={{ fontSize: "0.74rem" }}>
-                          {wallet.snapshotsCount} snapshot(s) · Added {formatUtcTimestamp(wallet.createdAt)}
-                        </span>
-
-                        <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
-                          <button
-                            type="button"
-                            className="btn-ghost"
-                            onClick={() => startEdit(wallet)}
-                            disabled={isBusy}
-                            aria-label={`Edit ${wallet.label}`}
-                          >
-                            <Pencil size={14} />
-                          </button>
-
-                          <button
-                            type="button"
-                            className="btn-ghost"
-                            onClick={() => void handleToggleArchive(wallet)}
-                            disabled={isBusy}
-                            title={isArchived ? "Restore wallet" : "Archive wallet (preserves history)"}
-                            aria-label={isArchived ? `Restore ${wallet.label}` : `Archive ${wallet.label}`}
-                          >
-                            {isArchived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
-                          </button>
-
-                          {confirmDeleteId === wallet.id ? (
-                            <>
-                              <button
-                                type="button"
-                                className="btn-primary"
-                                onClick={() => void handleDelete(wallet.id)}
-                                disabled={isBusy}
-                                style={{ padding: "0.3rem 0.6rem", fontSize: "0.75rem" }}
-                              >
-                                {isBusy ? "..." : "Confirm Delete"}
-                              </button>
-                              <button
-                                type="button"
-                                className="btn-secondary"
-                                onClick={() => setConfirmDeleteId(null)}
-                                disabled={isBusy}
-                                style={{ padding: "0.3rem 0.6rem", fontSize: "0.75rem" }}
-                              >
-                                Cancel
-                              </button>
-                            </>
-                          ) : (
+                          <div className={styles.walletActions}>
                             <button
                               type="button"
                               className="btn-ghost"
-                              onClick={() => setConfirmDeleteId(wallet.id)}
+                              onClick={() => startEdit(wallet)}
+                              disabled={isBusy}
+                              aria-label={`Edit ${wallet.label}`}
+                            >
+                              <Pencil size={14} aria-hidden="true" />
+                            </button>
+
+                            <button
+                              type="button"
+                              className="btn-ghost"
+                              onClick={() => void handleToggleArchive(wallet)}
                               disabled={isBusy}
                               title={
-                                wallet.snapshotsCount > 0
-                                  ? "Wallet has historical snapshots — archive instead"
-                                  : "Delete wallet permanently"
+                                isArchived ? "Restore wallet" : "Archive wallet (preserves history)"
                               }
-                              aria-label={`Delete ${wallet.label}`}
+                              aria-label={
+                                isArchived ? `Restore ${wallet.label}` : `Archive ${wallet.label}`
+                              }
                             >
-                              <Trash2 size={14} />
+                              {isArchived ? (
+                                <ArchiveRestore size={14} aria-hidden="true" />
+                              ) : (
+                                <Archive size={14} aria-hidden="true" />
+                              )}
                             </button>
-                          )}
+
+                            {confirmDeleteId === wallet.id ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className={`btn-primary ${styles.btnCompact}`}
+                                  onClick={() => void handleDelete(wallet.id)}
+                                  disabled={isBusy}
+                                >
+                                  {isBusy ? "..." : "Confirm Delete"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`btn-secondary ${styles.btnCompact}`}
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  disabled={isBusy}
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn-ghost"
+                                onClick={() => setConfirmDeleteId(wallet.id)}
+                                disabled={isBusy}
+                                title={
+                                  wallet.snapshotsCount > 0
+                                    ? "Wallet has historical snapshots — archive instead"
+                                    : "Delete wallet permanently"
+                                }
+                                aria-label={`Delete ${wallet.label}`}
+                              >
+                                <Trash2 size={14} aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+                      </>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

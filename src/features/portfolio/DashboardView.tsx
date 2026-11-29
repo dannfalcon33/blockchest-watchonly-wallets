@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { CheckCircle2, RefreshCw } from "lucide-react";
 import { AssetAllocationChart } from "@/components/charts/AssetAllocationChart";
 import { PortfolioPerformanceChart } from "@/components/charts/PortfolioPerformanceChart";
 import { AssetPriceCard, type MarketCardQuote } from "@/components/dashboard/AssetPriceCard";
@@ -11,6 +11,7 @@ import { PortfolioSummary } from "@/components/dashboard/PortfolioSummary";
 import { SyncStatus } from "@/components/dashboard/SyncStatus";
 import { StatePanel } from "@/components/ui/StatePanel";
 import type { PortfolioOverviewDto } from "@/services/portfolio/portfolio.service";
+import styles from "@/components/dashboard/DashboardComponents.module.css";
 
 interface MarketOverviewApiResponse {
   quotes: MarketCardQuote[];
@@ -124,24 +125,37 @@ export function DashboardView({ initialOverview }: DashboardViewProps) {
     }
   }
 
+  const heroTrendSeries =
+    overview.historyByTimeframe["24H"].length >= 2
+      ? { label: "24H OBSERVED", points: overview.historyByTimeframe["24H"] }
+      : overview.historyByTimeframe["7D"].length >= 2
+        ? { label: "7D OBSERVED", points: overview.historyByTimeframe["7D"] }
+        : { label: "OBSERVED", points: overview.historyByTimeframe["ALL"] };
+
   return (
     <div className="page-stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Portfolio Overview</h1>
+          <h1 className="page-title">
+            Portfolio <span className={styles.titleAccent}>Overview</span>
+          </h1>
           <p className="page-subtitle">
             Consolidated watch-only net worth and persisted historical snapshots on Neon PostgreSQL.
           </p>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
+        <div className={styles.headerActions}>
           <button
             type="button"
             className="btn-primary"
             disabled={syncingPortfolio || overview.activeWalletsCount === 0}
             onClick={() => void handleRunPortfolioSync()}
           >
-            <RefreshCw size={14} />
+            <RefreshCw
+              size={15}
+              className={syncingPortfolio ? styles.spin : undefined}
+              aria-hidden="true"
+            />
             <span>{syncingPortfolio ? "Syncing Chains & Prices..." : "Sync Portfolio Now"}</span>
           </button>
         </div>
@@ -154,19 +168,9 @@ export function DashboardView({ initialOverview }: DashboardViewProps) {
       ) : null}
 
       {syncMessage ? (
-        <p
-          role="status"
-          style={{
-            margin: 0,
-            padding: "0.6rem 0.85rem",
-            borderRadius: "var(--radius-sm)",
-            border: "1px solid rgba(0, 214, 143, 0.38)",
-            background: "var(--color-positive-muted)",
-            color: "var(--color-positive)",
-            fontSize: "0.84rem",
-          }}
-        >
-          {syncMessage}
+        <p role="status" className={styles.syncNotice}>
+          <CheckCircle2 size={15} aria-hidden="true" />
+          <span>{syncMessage}</span>
         </p>
       ) : null}
 
@@ -179,11 +183,14 @@ export function DashboardView({ initialOverview }: DashboardViewProps) {
 
       {overview.activeWalletsCount === 0 ? (
         <section className="panel" role="status">
-          <div className="section-heading" style={{ marginBottom: "0.5rem" }}>
-            <h2 className="section-title">No watch-only wallets registered yet</h2>
+          <div className="section-heading">
+            <div className={styles.sectionTitleGroup}>
+              <span className={styles.sectionSlash} aria-hidden="true" />
+              <h2 className="section-title">No watch-only wallets registered yet</h2>
+            </div>
             <span className="badge badge-accent">Ready to Track</span>
           </div>
-          <p className="text-muted" style={{ margin: "0 0 1rem", maxWidth: "60ch", fontSize: "0.9rem" }}>
+          <p className={styles.emptyOnboardingText}>
             Register your public Bitcoin, Ethereum, Solana, or BNB Chain addresses in Wallet Manager,
             then run Sync Portfolio Now to capture your first persisted snapshot.
           </p>
@@ -211,6 +218,8 @@ export function DashboardView({ initialOverview }: DashboardViewProps) {
             networksCovered={overview.networksCovered}
             isComplete={overview.summary.isComplete}
             isStale={overview.isStale}
+            trendPoints={heroTrendSeries.points}
+            trendWindowLabel={heroTrendSeries.label}
           />
 
           <div className="dashboard-grid grid-2-1">
@@ -228,7 +237,8 @@ export function DashboardView({ initialOverview }: DashboardViewProps) {
 
       <section aria-label="Live major market quotes">
         <div className="section-heading">
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionSlash} aria-hidden="true" />
             <h2 className="section-title">Market Overview</h2>
             <span className="badge badge-positive">
               Live · {marketData?.provider ?? "CoinGecko"}
@@ -244,23 +254,27 @@ export function DashboardView({ initialOverview }: DashboardViewProps) {
             disabled={loadingMarket}
             onClick={() => void loadMarketOverview(true)}
           >
-            <RefreshCw size={14} />
+            <RefreshCw
+              size={14}
+              className={loadingMarket ? styles.spin : undefined}
+              aria-hidden="true"
+            />
             <span>{loadingMarket ? "Updating..." : "Refresh Quotes"}</span>
           </button>
         </div>
 
         {marketError ? (
-          <p className="auth-error" role="alert" style={{ marginBottom: "0.75rem" }}>
+          <p className={`auth-error ${styles.marketErrorGap}`} role="alert">
             {marketError}
           </p>
         ) : null}
 
         {loadingMarket && !marketData ? (
           <div className="dashboard-grid grid-4" aria-busy="true">
-            <div className="skeleton" style={{ height: 155 }} />
-            <div className="skeleton" style={{ height: 155 }} />
-            <div className="skeleton" style={{ height: 155 }} />
-            <div className="skeleton" style={{ height: 155 }} />
+            <div className={`skeleton ${styles.marketSkeleton}`} />
+            <div className={`skeleton ${styles.marketSkeleton}`} />
+            <div className={`skeleton ${styles.marketSkeleton}`} />
+            <div className={`skeleton ${styles.marketSkeleton}`} />
           </div>
         ) : (
           <div className="dashboard-grid grid-4">

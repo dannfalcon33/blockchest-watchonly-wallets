@@ -1,10 +1,11 @@
 .shell {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  background: var(--bg-primary);
+  grid-template-columns: var(--bc-sidebar-width) minmax(0, 1fr);
+  background: transparent;
 }
 
+/* ---- Sidebar ---- */
 .sidebar {
   position: sticky;
   top: 0;
@@ -12,103 +13,229 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.25rem 1rem;
-  background: var(--bg-surface);
-  border-right: 1px solid var(--border-subtle);
+  padding: var(--bc-space-5) var(--bc-space-3);
+  background: linear-gradient(180deg, #0c1018 0%, var(--bc-bg-elevated) 100%);
+  border-right: 1px solid var(--bc-border);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.025);
   z-index: 30;
+  overflow-y: auto;
   transition:
-    background-color var(--transition-theme),
-    border-color var(--transition-theme);
+    background-color var(--bc-motion-normal) var(--bc-ease-standard),
+    border-color var(--bc-motion-normal) var(--bc-ease-standard);
+}
+
+.sidebarTop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bc-space-5);
 }
 
 .brandBlock {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.25rem 0.5rem 1.25rem;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: var(--bc-space-3);
+  padding: var(--bc-space-1) var(--bc-space-2) var(--bc-space-4);
+  border-bottom: 1px solid var(--bc-border);
+  position: relative;
+}
+
+.brandBlock::after {
+  content: "";
+  position: absolute;
+  left: var(--bc-space-2);
+  bottom: -1px;
+  width: 48px;
+  height: 1px;
+  background: var(--bc-accent);
+  box-shadow: var(--bc-glow-accent);
 }
 
 .brandMark {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--bc-radius-sm);
   display: grid;
   place-items: center;
-  background: var(--accent-muted);
-  border: 1px solid var(--accent-border);
-  color: var(--accent-secondary);
+  background: linear-gradient(145deg, var(--bc-surface-raised), var(--bc-bg));
+  border: 1px solid var(--bc-border-accent);
+  box-shadow: var(--bc-glow-accent);
+  color: var(--bc-accent-bright);
   flex-shrink: 0;
 }
 
+.brandIdentity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .brandName {
-  font-size: 0.98rem;
+  font-family: var(--bc-font-family-display);
+  font-size: 1.18rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
+  line-height: 1.05;
+  color: var(--bc-text-primary);
 }
 
 .brandTag {
-  display: block;
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  letter-spacing: 0.08em;
+  margin-top: 0.12rem;
+  font-family: var(--bc-font-family-mono);
+  font-size: 0.62rem;
+  color: var(--bc-text-muted);
+  letter-spacing: 0.09em;
   text-transform: uppercase;
+}
+
+.navSectionLabel {
+  margin: 0 0 var(--bc-space-2);
+  padding: 0 var(--bc-space-3);
+  font-family: var(--bc-font-family-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bc-text-muted);
 }
 
 .navList {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  margin-top: 1.15rem;
+  gap: 0.25rem;
 }
 
 .navLink {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.68rem 0.8rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
+  gap: var(--bc-space-3);
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--bc-radius-sm);
+  font-size: var(--bc-font-body);
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--bc-text-secondary);
   border: 1px solid transparent;
   transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast),
-    border-color var(--transition-fast);
+    background-color var(--bc-motion-fast) var(--bc-ease-standard),
+    color var(--bc-motion-fast) var(--bc-ease-standard),
+    border-color var(--bc-motion-fast) var(--bc-ease-standard),
+    box-shadow var(--bc-motion-fast) var(--bc-ease-standard);
+}
+
+.navLink svg {
+  flex-shrink: 0;
+  color: var(--bc-text-muted);
+  transition: color var(--bc-motion-fast) var(--bc-ease-standard);
 }
 
 .navLink:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  background: var(--bc-surface);
+  border-color: var(--bc-border);
+  color: var(--bc-text-primary);
+}
+
+.navLink:hover svg {
+  color: var(--bc-text-primary);
 }
 
 .navLinkActive {
-  background: var(--accent-muted);
-  border-color: var(--accent-border);
-  color: var(--text-primary);
+  background: linear-gradient(90deg, var(--bc-accent-soft) 0%, rgba(16, 21, 29, 0.45) 100%);
+  border-color: var(--bc-border-accent);
+  color: var(--bc-text-primary);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.navLinkActive svg {
-  color: var(--accent-secondary);
+.navLinkActive::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--bc-accent-bright);
+  box-shadow: var(--bc-glow-accent);
 }
 
+.navLinkActive svg,
+.navLinkActive:hover svg {
+  color: var(--bc-accent-bright);
+}
+
+/* ---- Sidebar Footer HUD Card ---- */
 .sidebarFooter {
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--bc-space-4);
+  border-top: 1px solid var(--bc-border);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--bc-space-3);
 }
 
-.watchOnlyNote {
-  font-size: 0.74rem;
-  color: var(--text-muted);
+.syncStatusCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bc-space-2);
+  padding: var(--bc-space-3);
+  border-radius: var(--bc-radius-sm);
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-border);
+  border-left: 2px solid var(--bc-positive);
+}
+
+.syncStatusRow {
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  font-family: var(--bc-font-family-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bc-positive);
 }
 
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bc-positive);
+  box-shadow: 0 0 8px rgba(0, 214, 154, 0.65);
+  flex-shrink: 0;
+}
+
+.watchOnlyNote {
+  font-size: 0.73rem;
+  line-height: 1.4;
+  color: var(--bc-text-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.watchOnlyNote svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--bc-cyan);
+}
+
+.sidebarStamp {
+  padding: 0 var(--bc-space-1);
+  font-family: var(--bc-font-family-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--bc-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebarStampAccent {
+  color: var(--bc-accent-text);
+}
+
+/* ---- Main Column & Topbar ---- */
 .mainColumn {
   display: flex;
   flex-direction: column;
@@ -120,97 +247,112 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  min-height: var(--topbar-height);
+  min-height: var(--bc-topbar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem var(--space-container);
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
+  gap: var(--bc-space-3);
+  padding: 0.65rem var(--bc-space-container);
+  background: rgba(11, 14, 20, 0.94);
+  border-bottom: 1px solid var(--bc-border);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
 }
 
 .topbarLeft,
 .topbarRight {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--bc-space-2);
   min-width: 0;
 }
 
 .menuButton {
   display: none;
+  padding: 0.48rem 0.6rem;
+}
+
+.terminalPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: var(--bc-radius-pill);
+  border: 1px solid var(--bc-border-accent);
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent-text);
+  font-family: var(--bc-font-family-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.terminalPillDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bc-accent-bright);
+  box-shadow: var(--bc-glow-accent);
+  flex-shrink: 0;
+}
+
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--bc-radius-pill);
+  border: 1px solid var(--bc-border);
+  background: var(--bc-surface);
+  font-family: var(--bc-font-family-mono);
+  font-size: 0.72rem;
+  color: var(--bc-text-secondary);
+  white-space: nowrap;
+}
+
+.topbarActionBtn {
+  padding: 0.44rem 0.78rem;
+  font-size: 0.8125rem;
+  min-height: 36px;
 }
 
 .userChip {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
+  padding: 0.4rem 0.72rem;
+  border-radius: var(--bc-radius-sm);
+  border: 1px solid var(--bc-border);
+  background: var(--bc-surface);
   font-size: 0.8rem;
-  color: var(--text-secondary);
-  max-width: 170px;
+  font-weight: 500;
+  color: var(--bc-text-primary);
+  max-width: 190px;
+  min-height: 36px;
+}
+
+.userChip svg {
+  color: var(--bc-cyan);
+  flex-shrink: 0;
+}
+
+.userChipName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.stateBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.55rem var(--space-container);
-  background: var(--bg-elevated);
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 0.78rem;
-}
-
-.statePills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.stateBtn {
-  cursor: pointer;
-  padding: 0.22rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transition:
-    border-color var(--transition-fast),
-    color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.stateBtn:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-
-.stateBtnActive {
-  border-color: var(--accent-border);
-  background: var(--accent-muted);
-  color: var(--accent-secondary);
+.preferenceBanner {
+  padding: var(--bc-space-3) var(--bc-space-container) 0;
 }
 
 .content {
   flex: 1;
   width: 100%;
-  max-width: 1440px;
+  max-width: var(--bc-content-max);
   margin: 0 auto;
-  padding: var(--space-container);
+  padding: var(--bc-space-container);
   min-width: 0;
 }
 
@@ -222,7 +364,8 @@
   display: none;
 }
 
-@media (max-width: 960px) {
+/* ---- Tablet & Mobile Breakpoints ---- */
+@media (max-width: 1023px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -234,6 +377,7 @@
   .closeMobileBtn {
     display: inline-flex;
     margin-left: auto;
+    padding: 0.35rem;
   }
 
   .sidebar {
@@ -241,9 +385,10 @@
     left: 0;
     top: 0;
     bottom: 0;
-    width: min(82vw, 276px);
+    width: min(82vw, 280px);
     transform: translateX(-100%);
-    transition: transform 200ms ease;
+    transition: transform var(--bc-motion-normal) var(--bc-ease-standard);
+    box-shadow: var(--bc-shadow-elevated);
   }
 
   .sidebarOpen {
@@ -254,11 +399,43 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(4, 6, 10, 0.74);
     z-index: 25;
+  }
+
+  .statusChip {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .topbar {
+    padding: 0.6rem var(--bc-space-4);
   }
 
   .userChip {
     display: none;
+  }
+
+  .terminalPill {
+    font-size: 0.64rem;
+    padding: 0.24rem 0.55rem;
+    letter-spacing: 0.05em;
+  }
+
+  .topbarActionLabel {
+    display: none;
+  }
+
+  .topbarActionBtn {
+    padding: 0.45rem 0.62rem;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .content {
+    padding: var(--bc-space-8) var(--bc-space-10);
   }
 }

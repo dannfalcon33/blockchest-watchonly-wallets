@@ -15,6 +15,16 @@ Private watch-only crypto portfolio tracker built with Next.js 16 App Router, Ty
 - **Phase 05 — Market Data:** Complete (`MarketDataService` + CoinGecko batch quotes & history, TTL cache, Neon `AssetPriceSnapshot` persistence, stale fallback).
 - **Phase 06 — Portfolio Analytics & Snapshots:** Complete (exact `Decimal` valuation, idempotent `SyncService`, `SyncRun` / `WalletBalanceSnapshot` / `PortfolioSnapshot`, 100% real persisted views on `/dashboard`, `/wallets`, `/assets`, `/analytics`, `/settings`).
 - **Phase 07 — Hardening & Deployment:** Complete (CSP & security headers, authorization & cron test suite, Vercel Schedules in `vercel.json`, structured secret-redacting operational logging, client bundle audit, and production runbook).
+- **Frontend Visual Overhaul (Phases 00–06):** Complete (**Cyberpunk Industrial + Financial HUD** visual direction, canonical `--bc-*` design tokens in `src/styles/tokens.css`, centralized 5-theme preset system in `src/styles/themes.css`, `Rajdhani` + `Inter` + `JetBrains Mono` typography, WCAG 2.1 AA verified contrast across all 5 themes, pure-CSS motion with `prefers-reduced-motion`, responsive AppShell/Dashboard/secondary views, and skip-to-content accessibility).
+
+## Design System & Themes
+
+- **Visual direction:** Cyberpunk Industrial + Financial HUD (unified dark obsidian surfaces `#07090D` / `#0B0E14` / `#10151D` / `#151C26`, controlled brand accent emphasis, limited technical cyan `#36D9F5`, zero neon saturation).
+- **Tokens & themes:**
+  - `src/styles/tokens.css` — base surfaces, typography scale (`clamp()`), 4 px spacing scale, radii, depth shadows, motion timing (`140ms`–`280ms`, pure CSS, no GSAP).
+  - `src/styles/themes.css` — single central definition for all 5 Neon-persisted themes (`CRIMSON_PROTOCOL` default, `CYBER_GREEN`, `ELECTRIC_BLUE`, `VIOLET_MATRIX`, `AMBER_TERMINAL`), all verified for WCAG 2.1 AA contrast (`>= 4.5:1`) in both resting and hover states, hydrated SSR via cookie (`data-theme`) with zero theme flash.
+- **Typography:** `Rajdhani` (display & HUD headings), `Inter` (UI body & controls), `JetBrains Mono` with `tabular-nums` (financial figures, quantities, weights, and UTC timestamps) loaded via `next/font/google`.
+- **Integrity rules:** Watch-only only (zero buy/sell/send/sign actions), zero invented sparklines or synthetic historical points, full `hideBalances` support across views.
 
 ## Environment Setup
 

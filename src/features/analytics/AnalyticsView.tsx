@@ -7,6 +7,7 @@ import { PortfolioPerformanceChart } from "@/components/charts/PortfolioPerforma
 import { StatePanel } from "@/components/ui/StatePanel";
 import { formatUtcTimestamp } from "@/lib/utils/format";
 import type { PortfolioOverviewDto } from "@/services/portfolio/portfolio.service";
+import styles from "@/components/dashboard/DashboardComponents.module.css";
 
 interface AnalyticsViewProps {
   initialOverview: PortfolioOverviewDto;
@@ -43,7 +44,9 @@ export function AnalyticsView({ initialOverview }: AnalyticsViewProps) {
     <div className="page-stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Portfolio Analytics</h1>
+          <h1 className="page-title">
+            Portfolio <span className={styles.titleAccent}>Analytics</span>
+          </h1>
           <p className="page-subtitle">
             Historical snapshot evolution, distribution mix, real temporal coverage, and sync logs.
           </p>
@@ -55,7 +58,11 @@ export function AnalyticsView({ initialOverview }: AnalyticsViewProps) {
           disabled={syncing || overview.activeWalletsCount === 0}
           onClick={() => void handleSync()}
         >
-          <RefreshCw size={14} />
+          <RefreshCw
+            size={14}
+            className={syncing ? styles.spin : undefined}
+            aria-hidden="true"
+          />
           <span>{syncing ? "Capturing Snapshot..." : "Capture Snapshot Now"}</span>
         </button>
       </div>
@@ -67,8 +74,11 @@ export function AnalyticsView({ initialOverview }: AnalyticsViewProps) {
       ) : null}
 
       <section className="panel" aria-label="Historical coverage metadata">
-        <div className="section-heading" style={{ marginBottom: "0.5rem" }}>
-          <h2 className="section-title">Snapshot Coverage</h2>
+        <div className="section-heading">
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionSlash} aria-hidden="true" />
+            <h2 className="section-title">Snapshot Coverage</h2>
+          </div>
           <span
             className={`badge ${
               !overview.hasSyncedData
@@ -87,17 +97,23 @@ export function AnalyticsView({ initialOverview }: AnalyticsViewProps) {
         </div>
 
         {overview.coverage.firstSnapshotAt && overview.coverage.lastSnapshotAt ? (
-          <p className="text-muted" style={{ margin: 0, fontSize: "0.86rem" }}>
+          <p className={styles.coverageText}>
             Observed window:{" "}
-            <span className="mono">{formatUtcTimestamp(overview.coverage.firstSnapshotAt)}</span> →{" "}
-            <span className="mono">{formatUtcTimestamp(overview.coverage.lastSnapshotAt)}</span> ·{" "}
-            <strong style={{ color: "var(--text-primary)" }}>
+            <span className="mono text-cyan">
+              {formatUtcTimestamp(overview.coverage.firstSnapshotAt)}
+            </span>{" "}
+            →{" "}
+            <span className="mono text-cyan">
+              {formatUtcTimestamp(overview.coverage.lastSnapshotAt)}
+            </span>{" "}
+            ·{" "}
+            <strong className={`mono ${styles.coverageHighlight}`}>
               {overview.coverage.totalSnapshots}
             </strong>{" "}
             persisted checkpoint(s).
           </p>
         ) : (
-          <p className="text-muted" style={{ margin: 0, fontSize: "0.86rem" }}>
+          <p className={styles.coverageText}>
             No snapshots persisted yet. The first sync establishes the initial baseline; BlockChest
             never invents historical values prior to the first observed checkpoint.
           </p>
@@ -129,14 +145,18 @@ export function AnalyticsView({ initialOverview }: AnalyticsViewProps) {
 
       <section className="panel" aria-label="Recent sync runs">
         <div className="section-heading">
-          <h2 className="section-title">Recent Sync Runs</h2>
-          <span className="badge">{overview.recentSyncRuns.length} run(s)</span>
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionSlash} aria-hidden="true" />
+            <h2 className="section-title">Recent Sync Runs</h2>
+          </div>
+          <span className="badge mono">
+            {overview.recentSyncRuns.length}{" "}
+            {overview.recentSyncRuns.length === 1 ? "run" : "runs"}
+          </span>
         </div>
 
         {overview.recentSyncRuns.length === 0 ? (
-          <p className="text-muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-            No sync runs recorded yet.
-          </p>
+          <p className={styles.coverageText}>No sync runs recorded yet.</p>
         ) : (
           <div className="table-scroll">
             <table className="data-table">
@@ -154,7 +174,7 @@ export function AnalyticsView({ initialOverview }: AnalyticsViewProps) {
               <tbody>
                 {overview.recentSyncRuns.map((run) => (
                   <tr key={run.id}>
-                    <td className="mono">{formatUtcTimestamp(run.startedAt)}</td>
+                    <td className="mono text-cyan">{formatUtcTimestamp(run.startedAt)}</td>
                     <td>
                       <span
                         className={`badge ${
@@ -170,7 +190,9 @@ export function AnalyticsView({ initialOverview }: AnalyticsViewProps) {
                         {run.status}
                       </span>
                     </td>
-                    <td>{run.trigger}</td>
+                    <td>
+                      <span className="badge mono">{run.trigger}</span>
+                    </td>
                     <td className="text-right mono">{run.walletsProcessed}</td>
                     <td className="text-right mono">
                       {run.networksSucceeded} / {run.networksFailed}
@@ -178,9 +200,7 @@ export function AnalyticsView({ initialOverview }: AnalyticsViewProps) {
                     <td className="text-right mono">
                       {run.durationMs !== null ? `${run.durationMs}ms` : "—"}
                     </td>
-                    <td className="text-muted" style={{ fontSize: "0.78rem" }}>
-                      {run.errorSummary ?? "Clean run"}
-                    </td>
+                    <td className={styles.syncRunDiag}>{run.errorSummary ?? "Clean run"}</td>
                   </tr>
                 ))}
               </tbody>

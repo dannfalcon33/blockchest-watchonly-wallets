@@ -19,18 +19,21 @@ export function SyncStatus({
   errorSummary = null,
   sourceLabel = "Neon Snapshots",
 }: SyncStatusProps) {
-  const isWarning = isStale || status === "PARTIAL" || status === "FAILED";
+  const isFailed = status === "FAILED";
+  const isWarning = !isFailed && (isStale || status === "PARTIAL");
 
   return (
     <div
-      className={`${styles.syncBar} ${isWarning ? styles.syncBarStale : ""}`}
+      className={`${styles.syncBar} ${
+        isFailed ? styles.syncBarFailed : isWarning ? styles.syncBarStale : ""
+      }`}
       role="status"
       aria-live="polite"
     >
       <div className={styles.syncMeta}>
         <span
           className={`badge ${
-            status === "FAILED"
+            isFailed
               ? "badge-negative"
               : isWarning
                 ? "badge-warning"
@@ -39,8 +42,12 @@ export function SyncStatus({
                   : "badge-accent"
           }`}
         >
-          {isWarning ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
-          {status === "FAILED"
+          {isFailed || isWarning ? (
+            <AlertTriangle size={12} aria-hidden="true" />
+          ) : (
+            <CheckCircle2 size={12} aria-hidden="true" />
+          )}
+          {isFailed
             ? "Last Sync Failed"
             : status === "PARTIAL"
               ? "Partial Sync"
@@ -50,7 +57,7 @@ export function SyncStatus({
                   ? "Synced"
                   : "Not Synced Yet"}
         </span>
-        <span className="text-muted">
+        <span className={styles.syncDescription}>
           {errorSummary
             ? errorSummary
             : lastSyncedAt
@@ -61,15 +68,12 @@ export function SyncStatus({
 
       <div className={styles.syncMeta}>
         {lastSyncedAt ? (
-          <span
-            className="mono text-muted"
-            style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
-          >
+          <span className={`mono ${styles.syncTimestamp}`}>
             <Clock size={13} aria-hidden="true" />
             {formatUtcTimestamp(lastSyncedAt)}
           </span>
         ) : null}
-        <span className="badge">{sourceLabel}</span>
+        <span className="badge badge-cyan">{sourceLabel}</span>
       </div>
     </div>
   );

@@ -97,15 +97,17 @@ export function WalletsView({ initialWallets }: WalletsViewProps) {
     <div className="page-stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Wallet Manager</h1>
+          <h1 className="page-title">
+            Wallet <span className={styles.titleAccent}>Manager</span>
+          </h1>
           <p className="page-subtitle">
             Register watch-only public addresses in Neon and query live on-chain balances per
             network.
           </p>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
-          <span className="badge badge-positive">
+        <div className={styles.headerActions}>
+          <span className="badge badge-positive mono">
             {activeCount} active · {archivedCount} archived
           </span>
           <button
@@ -114,7 +116,11 @@ export function WalletsView({ initialWallets }: WalletsViewProps) {
             disabled={syncingBalances || activeCount === 0}
             onClick={() => void handleFetchBalances(Boolean(syncSummary))}
           >
-            <RefreshCw size={14} />
+            <RefreshCw
+              size={14}
+              className={syncingBalances ? styles.spin : undefined}
+              aria-hidden="true"
+            />
             <span>
               {syncingBalances
                 ? "Querying Networks..."
@@ -127,19 +133,7 @@ export function WalletsView({ initialWallets }: WalletsViewProps) {
       </div>
 
       {syncSummary ? (
-        <div
-          className="panel"
-          role="status"
-          style={{
-            padding: "0.75rem 1rem",
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "0.5rem",
-            fontSize: "0.82rem",
-          }}
-        >
+        <div className={`panel ${styles.summaryStrip}`} role="status">
           <span>
             On-chain balance query completed: <strong>{syncSummary.succeeded}</strong> succeeded
             {syncSummary.failed > 0 ? (
@@ -147,9 +141,11 @@ export function WalletsView({ initialWallets }: WalletsViewProps) {
                 , <strong className="text-negative">{syncSummary.failed}</strong> failed
               </>
             ) : null}
-            . USD valuation arrives in Phase 05 (Market Data).
+            . Run Sync Portfolio on Dashboard to persist USD snapshots.
           </span>
-          <span className="mono text-muted">{formatUtcTimestamp(syncSummary.fetchedAt)}</span>
+          <span className={`mono ${styles.syncTimestamp}`}>
+            {formatUtcTimestamp(syncSummary.fetchedAt)}
+          </span>
         </div>
       ) : null}
 
@@ -162,15 +158,7 @@ export function WalletsView({ initialWallets }: WalletsViewProps) {
       <WalletForm onCreated={handleCreated} />
 
       <section className="panel" aria-label="Filter registered wallets">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "0.75rem",
-          }}
-        >
+        <div className={styles.filterRow}>
           <div className={styles.segmented} role="tablist" aria-label="Wallet archive status">
             <button
               type="button"

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { LogIn } from "lucide-react";
 
 export function LoginForm() {
   const router = useRouter();
@@ -82,8 +83,9 @@ export function LoginForm() {
         </p>
       ) : null}
 
-      <button type="submit" className="btn-primary" disabled={submitting}>
-        {submitting ? "Verifying..." : "Sign In"}
+      <button type="submit" className="btn-primary auth-submit" disabled={submitting}>
+        <LogIn size={16} aria-hidden="true" />
+        <span>{submitting ? "Verifying..." : "Sign In"}</span>
       </button>
     </form>
   );

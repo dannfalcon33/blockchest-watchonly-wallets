@@ -25,10 +25,19 @@ export function AssetAllocationChart({
     ...(mode === "network" ? byNetwork : mode === "asset" ? byAsset : byWallet),
   ];
 
+  const totalPricedUsd = slices.reduce((acc, slice) => acc + slice.valueUsd, 0);
+
   return (
-    <section className="panel" aria-label="Portfolio allocation distribution">
+    <section
+      className={`panel ${styles.chartPanel}`}
+      aria-label="Portfolio allocation distribution"
+    >
       <div className="section-heading">
-        <h2 className="section-title">Allocation</h2>
+        <div className={styles.sectionTitleGroup}>
+          <span className={styles.sectionSlash} aria-hidden="true" />
+          <h2 className="section-title">Asset Allocation</h2>
+        </div>
+
         <div className={styles.segmented} role="group" aria-label="Allocation breakdown mode">
           <button
             type="button"
@@ -60,18 +69,8 @@ export function AssetAllocationChart({
       </div>
 
       {slices.length === 0 ? (
-        <div
-          style={{
-            height: 220,
-            display: "grid",
-            placeItems: "center",
-            border: "1px dashed var(--border-subtle)",
-            borderRadius: "var(--radius-sm)",
-            padding: "1rem",
-            textAlign: "center",
-          }}
-        >
-          <p className="text-muted" style={{ margin: 0, fontSize: "0.85rem" }}>
+        <div className={styles.chartEmptyState}>
+          <p className={styles.chartEmptyText}>
             No priced holdings in the latest snapshot yet.
           </p>
         </div>
@@ -86,10 +85,10 @@ export function AssetAllocationChart({
                   nameKey="label"
                   cx="50%"
                   cy="50%"
-                  innerRadius={56}
-                  outerRadius={84}
-                  paddingAngle={2}
-                  stroke="var(--bg-surface)"
+                  innerRadius={58}
+                  outerRadius={86}
+                  paddingAngle={2.5}
+                  stroke="var(--bc-surface)"
                   strokeWidth={2}
                   isAnimationActive={false}
                 >
@@ -99,11 +98,13 @@ export function AssetAllocationChart({
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "var(--bg-elevated)",
-                    border: "1px solid var(--border-strong)",
+                    backgroundColor: "var(--bc-bg-elevated)",
+                    border: "1px solid var(--bc-border-strong)",
                     borderRadius: "8px",
-                    color: "var(--text-primary)",
-                    fontSize: "0.82rem",
+                    boxShadow: "var(--bc-shadow-elevated)",
+                    color: "var(--bc-text-primary)",
+                    fontFamily: "var(--bc-font-family-mono)",
+                    fontSize: "0.78rem",
                   }}
                   formatter={(value) => [
                     formatUsd(typeof value === "number" ? value : Number(value), {
@@ -127,15 +128,22 @@ export function AssetAllocationChart({
                   />
                   <span>{slice.label}</span>
                 </span>
-                <span className="mono text-muted">
-                  {slice.percentage.toFixed(2)}% ·{" "}
-                  <strong style={{ color: "var(--text-primary)" }}>
+                <span className={`mono ${styles.legendRight}`}>
+                  <span className={styles.legendPct}>{slice.percentage.toFixed(2)}%</span>
+                  <strong className={styles.legendVal}>
                     {formatUsd(slice.valueUsdStr, { hidden: hideBalances })}
                   </strong>
                 </span>
               </li>
             ))}
           </ul>
+
+          <div className={styles.allocationFooter}>
+            <span className={styles.allocationFooterLabel}>Total Priced Value</span>
+            <span className={`mono ${styles.allocationFooterValue}`}>
+              {formatUsd(totalPricedUsd, { hidden: hideBalances })}
+            </span>
+          </div>
         </div>
       )}
     </section>

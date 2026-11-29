@@ -12,13 +12,16 @@ export function ThemeSelector() {
     <section className="panel" aria-label="Terminal theme presets">
       <div className="section-heading">
         <div>
-          <h2 className="section-title">Terminal Theme Presets</h2>
-          <p className="text-muted" style={{ margin: "0.2rem 0 0", fontSize: "0.82rem" }}>
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionSlash} aria-hidden="true" />
+            <h2 className="section-title">Terminal Theme Presets</h2>
+          </div>
+          <p className={styles.sectionSubtitle}>
             Persisted in Neon PostgreSQL (<span className="mono">UserSettings</span>) and synced
             across desktop and mobile sessions.
           </p>
         </div>
-        <span className="badge">{savingPreference ? "Saving..." : "Synced to Neon"}</span>
+        <span className="badge badge-cyan">{savingPreference ? "Saving..." : "Synced to Neon"}</span>
       </div>
 
       <div className={styles.themeGrid} role="radiogroup" aria-label="Select terminal theme">
@@ -35,22 +38,18 @@ export function ThemeSelector() {
               className={`${styles.themeCard} ${isActive ? styles.themeCardActive : ""}`}
             >
               <div className={styles.priceCardHeader}>
-                <span className="mono text-muted" style={{ fontSize: "0.75rem" }}>
-                  THEME {preset.code}
-                </span>
+                <span className={`mono ${styles.themeCode}`}>THEME {preset.code}</span>
                 {isActive ? (
                   <span className="badge badge-accent">
-                    <Check size={12} />
+                    <Check size={12} aria-hidden="true" />
                     Active
                   </span>
                 ) : null}
               </div>
 
               <div>
-                <strong style={{ display: "block", fontSize: "0.95rem" }}>{preset.name}</strong>
-                <span className="text-muted" style={{ fontSize: "0.78rem" }}>
-                  {preset.description}
-                </span>
+                <strong className={styles.themeName}>{preset.name}</strong>
+                <span className={styles.themeDesc}>{preset.description}</span>
               </div>
 
               <div className={styles.swatchRow} aria-hidden="true">

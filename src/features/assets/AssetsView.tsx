@@ -38,6 +38,11 @@ export function AssetsView({ initialOverview }: AssetsViewProps) {
     });
   }, [overview.holdings, networkFilter, query]);
 
+  const unpricedInView = useMemo(
+    () => filtered.filter((asset) => asset.priceUsd === null || asset.valueUsd === null).length,
+    [filtered],
+  );
+
   async function handleSync() {
     setSyncing(true);
     setSyncError(null);
@@ -64,21 +69,32 @@ export function AssetsView({ initialOverview }: AssetsViewProps) {
     <div className="page-stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Asset Holdings</h1>
+          <h1 className="page-title">
+            Asset <span className={styles.titleAccent}>Holdings</span>
+          </h1>
           <p className="page-subtitle">
             Normalized persisted balances identified by network and contract address.
           </p>
         </div>
 
-        <button
-          type="button"
-          className="btn-secondary"
-          disabled={syncing || overview.activeWalletsCount === 0}
-          onClick={() => void handleSync()}
-        >
-          <RefreshCw size={14} />
-          <span>{syncing ? "Syncing..." : "Sync Portfolio"}</span>
-        </button>
+        <div className={styles.headerActions}>
+          {unpricedInView > 0 ? (
+            <span className="badge badge-warning mono">{unpricedInView} unpriced</span>
+          ) : null}
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={syncing || overview.activeWalletsCount === 0}
+            onClick={() => void handleSync()}
+          >
+            <RefreshCw
+              size={14}
+              className={syncing ? styles.spin : undefined}
+              aria-hidden="true"
+            />
+            <span>{syncing ? "Syncing..." : "Sync Portfolio"}</span>
+          </button>
+        </div>
       </div>
 
       {syncError ? (
@@ -88,7 +104,7 @@ export function AssetsView({ initialOverview }: AssetsViewProps) {
       ) : null}
 
       <section className="panel" aria-label="Filter holdings">
-        <div className="dashboard-grid grid-2" style={{ alignItems: "end" }}>
+        <div className={`dashboard-grid grid-2 ${styles.filterGridEnd}`}>
           <div className="field">
             <label htmlFor="asset-search">Filter by symbol, name, or contract</label>
             <input
@@ -100,7 +116,7 @@ export function AssetsView({ initialOverview }: AssetsViewProps) {
             />
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.75rem", alignItems: "center" }}>
+          <div className={styles.filterControlGroup}>
             <div className={styles.segmented} role="group" aria-label="Filter by blockchain network">
               {NETWORK_FILTERS.map((net) => (
                 <button
@@ -114,6 +130,10 @@ export function AssetsView({ initialOverview }: AssetsViewProps) {
                 </button>
               ))}
             </div>
+
+            <span className="badge badge-cyan mono">
+              {filtered.length} / {overview.holdings.length} shown
+            </span>
           </div>
         </div>
       </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Info } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -35,13 +36,19 @@ export function PortfolioPerformanceChart({
   const data = [...seriesByTimeframe[timeframe]];
 
   return (
-    <section className="panel" aria-label="Portfolio historical valuation">
+    <section
+      className={`panel ${styles.chartPanel}`}
+      aria-label="Portfolio historical valuation"
+    >
       <div className="section-heading">
         <div>
-          <h2 className="section-title">Portfolio Valuation History</h2>
-          <p className="text-muted" style={{ margin: "0.2rem 0 0", fontSize: "0.8rem" }}>
-            Persisted Neon snapshots ({data.length} observed point{data.length === 1 ? "" : "s"} in{" "}
-            {timeframe})
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionSlash} aria-hidden="true" />
+            <h2 className="section-title">Portfolio Valuation History</h2>
+          </div>
+          <p className={`mono ${styles.sectionSubtitle}`}>
+            Persisted Neon snapshots · {data.length} observed point{data.length === 1 ? "" : "s"} in{" "}
+            {timeframe}
           </p>
         </div>
 
@@ -61,18 +68,8 @@ export function PortfolioPerformanceChart({
       </div>
 
       {data.length === 0 ? (
-        <div
-          style={{
-            height: 240,
-            display: "grid",
-            placeItems: "center",
-            border: "1px dashed var(--border-subtle)",
-            borderRadius: "var(--radius-sm)",
-            padding: "1.25rem",
-            textAlign: "center",
-          }}
-        >
-          <p className="text-muted" style={{ margin: 0, maxWidth: "46ch", fontSize: "0.86rem" }}>
+        <div className={styles.chartEmptyState}>
+          <p className={styles.chartEmptyText}>
             No persisted snapshots in {timeframe} yet. BlockChest strictly plots real recorded
             observations and never invents or interpolates past points.
           </p>
@@ -80,27 +77,35 @@ export function PortfolioPerformanceChart({
       ) : (
         <div className={styles.chartContainer}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <AreaChart data={data} margin={{ top: 10, right: 10, left: 2, bottom: 2 }}>
               <defs>
                 <linearGradient id="blockchestAreaFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--accent-secondary)" stopOpacity={0.34} />
-                  <stop offset="95%" stopColor="var(--accent-secondary)" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="var(--bc-accent-bright)" stopOpacity={0.34} />
+                  <stop offset="70%" stopColor="var(--bc-accent)" stopOpacity={0.08} />
+                  <stop offset="100%" stopColor="var(--bc-accent)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid
+                stroke="rgba(53, 66, 85, 0.45)"
+                strokeDasharray="3 4"
+                vertical={false}
+              />
               <XAxis
                 dataKey="label"
-                stroke="var(--text-muted)"
-                fontSize={12}
+                stroke="var(--bc-text-muted)"
+                fontSize={11}
+                fontFamily="var(--bc-font-family-mono)"
                 tickLine={false}
-                axisLine={false}
+                axisLine={{ stroke: "var(--bc-border)" }}
+                dy={6}
               />
               <YAxis
-                stroke="var(--text-muted)"
-                fontSize={12}
+                stroke="var(--bc-text-muted)"
+                fontSize={11}
+                fontFamily="var(--bc-font-family-mono)"
                 tickLine={false}
                 axisLine={false}
-                width={72}
+                width={74}
                 tickFormatter={(val: number) =>
                   hideBalances
                     ? "•••"
@@ -110,12 +115,20 @@ export function PortfolioPerformanceChart({
                 }
               />
               <Tooltip
+                cursor={{ stroke: "var(--bc-border-cyan)", strokeDasharray: "3 3" }}
                 contentStyle={{
-                  backgroundColor: "var(--bg-elevated)",
-                  border: "1px solid var(--border-strong)",
+                  backgroundColor: "var(--bc-bg-elevated)",
+                  border: "1px solid var(--bc-border-accent)",
                   borderRadius: "8px",
-                  color: "var(--text-primary)",
-                  fontSize: "0.82rem",
+                  boxShadow: "var(--bc-shadow-elevated)",
+                  color: "var(--bc-text-primary)",
+                  fontFamily: "var(--bc-font-family-mono)",
+                  fontSize: "0.78rem",
+                }}
+                labelStyle={{
+                  color: "var(--bc-cyan)",
+                  marginBottom: "0.25rem",
+                  fontWeight: 600,
                 }}
                 formatter={(value) => [
                   formatUsd(typeof value === "number" ? value : Number(value), {
@@ -127,10 +140,25 @@ export function PortfolioPerformanceChart({
               <Area
                 type="monotone"
                 dataKey="totalValueUsd"
-                stroke="var(--accent-secondary)"
-                strokeWidth={2}
+                stroke="var(--bc-accent-bright)"
+                strokeWidth={2.25}
                 fill="url(#blockchestAreaFill)"
-                dot={data.length <= 12}
+                dot={
+                  data.length <= 16
+                    ? {
+                        r: 3,
+                        fill: "var(--bc-text-primary)",
+                        stroke: "var(--bc-accent-bright)",
+                        strokeWidth: 1.75,
+                      }
+                    : false
+                }
+                activeDot={{
+                  r: 5,
+                  fill: "var(--bc-text-primary)",
+                  stroke: "var(--bc-accent-bright)",
+                  strokeWidth: 2,
+                }}
                 isAnimationActive={false}
               />
             </AreaChart>
@@ -139,9 +167,12 @@ export function PortfolioPerformanceChart({
       )}
 
       {showDisclaimer ? (
-        <p className="text-muted" style={{ margin: "0.85rem 0 0", fontSize: "0.78rem" }}>
-          Financial notice: observed valuation changes include deposits, withdrawals, and transfers
-          and do not represent flow-adjusted investment return (TWR).
+        <p className={styles.chartNotice}>
+          <Info size={14} aria-hidden="true" />
+          <span>
+            Financial notice: observed valuation changes include deposits, withdrawals, and
+            transfers and do not represent flow-adjusted investment return (TWR).
+          </span>
         </p>
       ) : null}
     </section>
