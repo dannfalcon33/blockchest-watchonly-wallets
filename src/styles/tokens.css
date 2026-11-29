@@ -1,0 +1,162 @@
+/* ==========================================================================
+   BLOCKCHEST — Design System Tokens & 5 Theme Presets
+   Cyberpunk Financial Terminal (CSS Custom Properties + clamp() responsive)
+   ========================================================================== */
+
+:root,
+[data-theme="CRIMSON_PROTOCOL"] {
+  color-scheme: dark;
+
+  --bg-primary: #08090d;
+  --bg-surface: #11141b;
+  --bg-elevated: #171b24;
+  --bg-hover: #1d222e;
+
+  --accent-primary: #d7192d;
+  --accent-secondary: #ff4655;
+  --accent-muted: rgba(215, 25, 45, 0.14);
+  --accent-border: rgba(255, 70, 85, 0.4);
+
+  --text-primary: #f2f3f5;
+  --text-secondary: #9299a7;
+  --text-muted: #676e7c;
+
+  --border-subtle: #242a35;
+  --border-strong: #323a49;
+
+  --color-positive: #00d68f;
+  --color-positive-muted: rgba(0, 214, 143, 0.14);
+  --color-negative: #ff4655;
+  --color-negative-muted: rgba(255, 70, 85, 0.14);
+  --color-warning: #f59e0b;
+  --color-warning-muted: rgba(245, 158, 11, 0.14);
+
+  --chart-1: #ff4655;
+  --chart-2: #38bdf8;
+  --chart-3: #a78bfa;
+  --chart-4: #f59e0b;
+  --chart-5: #00d68f;
+}
+
+[data-theme="CYBER_GREEN"] {
+  --bg-primary: #060b09;
+  --bg-surface: #0d1512;
+  --bg-elevated: #13201b;
+  --bg-hover: #192923;
+
+  --accent-primary: #00c87a;
+  --accent-secondary: #2ef2a0;
+  --accent-muted: rgba(0, 200, 122, 0.14);
+  --accent-border: rgba(46, 242, 160, 0.38);
+
+  --text-primary: #eef7f2;
+  --text-secondary: #8ea79b;
+  --text-muted: #5e746a;
+
+  --border-subtle: #1d2e26;
+  --border-strong: #2a4237;
+
+  --chart-1: #00c87a;
+  --chart-2: #38bdf8;
+  --chart-3: #f59e0b;
+  --chart-4: #a78bfa;
+  --chart-5: #2ef2a0;
+}
+
+[data-theme="ELECTRIC_BLUE"] {
+  --bg-primary: #070a12;
+  --bg-surface: #0f1522;
+  --bg-elevated: #161f31;
+  --bg-hover: #1d283f;
+
+  --accent-primary: #2563eb;
+  --accent-secondary: #38bdf8;
+  --accent-muted: rgba(37, 99, 235, 0.16);
+  --accent-border: rgba(56, 189, 248, 0.4);
+
+  --text-primary: #f0f4fa;
+  --text-secondary: #8e9cb4;
+  --text-muted: #61708a;
+
+  --border-subtle: #202a40;
+  --border-strong: #2d3b59;
+
+  --chart-1: #38bdf8;
+  --chart-2: #60a5fa;
+  --chart-3: #00d68f;
+  --chart-4: #a78bfa;
+  --chart-5: #f59e0b;
+}
+
+[data-theme="VIOLET_MATRIX"] {
+  --bg-primary: #090710;
+  --bg-surface: #131020;
+  --bg-elevated: #1b162d;
+  --bg-hover: #241e3b;
+
+  --accent-primary: #8b5cf6;
+  --accent-secondary: #c084fc;
+  --accent-muted: rgba(139, 92, 246, 0.16);
+  --accent-border: rgba(192, 132, 252, 0.4);
+
+  --text-primary: #f4f2fa;
+  --text-secondary: #9a94b4;
+  --text-muted: #6c6587;
+
+  --border-subtle: #27213d;
+  --border-strong: #372f54;
+
+  --chart-1: #c084fc;
+  --chart-2: #38bdf8;
+  --chart-3: #00d68f;
+  --chart-4: #f59e0b;
+  --chart-5: #f472b6;
+}
+
+[data-theme="AMBER_TERMINAL"] {
+  --bg-primary: #0b0906;
+  --bg-surface: #16130d;
+  --bg-elevated: #201b13;
+  --bg-hover: #2a2319;
+
+  --accent-primary: #f59e0b;
+  --accent-secondary: #fbbf24;
+  --accent-muted: rgba(245, 158, 11, 0.15);
+  --accent-border: rgba(251, 191, 36, 0.4);
+
+  --text-primary: #f7f4ec;
+  --text-secondary: #a69b87;
+  --text-muted: #766c5a;
+
+  --border-subtle: #2e271c;
+  --border-strong: #423828;
+
+  --chart-1: #fbbf24;
+  --chart-2: #00d68f;
+  --chart-3: #38bdf8;
+  --chart-4: #fb7185;
+  --chart-5: #c084fc;
+}
+
+:root {
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --space-container: clamp(1rem, 2.5vw, 2rem);
+  --space-grid: clamp(0.75rem, 1.5vw, 1.25rem);
+  --space-card: clamp(1rem, 1.75vw, 1.5rem);
+
+  --text-title: clamp(1.35rem, 2.2vw, 2rem);
+  --text-kpi: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-section: clamp(0.95rem, 1.15vw, 1.1rem);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-theme: 220ms ease;
+}

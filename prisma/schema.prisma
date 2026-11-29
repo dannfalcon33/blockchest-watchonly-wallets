@@ -1,0 +1,243 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ThemePreset {
+  CRIMSON_PROTOCOL
+  CYBER_GREEN
+  ELECTRIC_BLUE
+  VIOLET_MATRIX
+  AMBER_TERMINAL
+}
+
+enum NetworkCode {
+  BTC
+  ETH
+  SOL
+  BNB
+}
+
+enum WalletCategory {
+  COLD_STORAGE
+  TRADING
+  SAVINGS
+  VAULT
+  OTHER
+}
+
+enum SyncStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+enum SyncTrigger {
+  MANUAL
+  SCHEDULED
+  SYSTEM
+}
+
+model User {
+  id             String    @id @default(cuid())
+  /// Fixed singleton key enforced at the PostgreSQL level so a second user can never exist.
+  singletonKey   String    @unique @default("MASTER")
+  username       String    @unique
+  email          String    @unique
+  passwordHash   String
+  sessionVersion Int       @default(1)
+  lastLoginAt    DateTime? @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(6)
+
+  settings           UserSettings?
+  sessions           AuthSession[]
+  wallets            Wallet[]
+  syncRuns           SyncRun[]
+  portfolioSnapshots PortfolioSnapshot[]
+}
+
+model AuthSession {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime  @db.Timestamptz(6)
+  revokedAt  DateTime? @db.Timestamptz(6)
+  ipHash     String?
+  userAgent  String?
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  lastSeenAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model AuthRateLimit {
+  id              String    @id @default(cuid())
+  key             String    @unique
+  attempts        Int       @default(0)
+  windowStartedAt DateTime  @default(now()) @db.Timestamptz(6)
+  lockedUntil     DateTime? @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([lockedUntil])
+}
+
+model UserSettings {
+  id           String      @id @default(cuid())
+  userId       String      @unique
+  theme        ThemePreset @default(CRIMSON_PROTOCOL)
+  baseCurrency String      @default("USD")
+  hideBalances Boolean     @default(false)
+  createdAt    DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime    @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Network {
+  id             String      @id @default(cuid())
+  code           NetworkCode @unique
+  name           String
+  nativeSymbol   String
+  nativeName     String
+  nativeDecimals Int
+  isActive       Boolean     @default(true)
+  createdAt      DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(6)
+
+  wallets Wallet[]
+  assets  Asset[]
+}
+
+model Wallet {
+  id                String         @id @default(cuid())
+  userId            String
+  networkId         String
+  label             String
+  address           String
+  normalizedAddress String
+  category          WalletCategory @default(COLD_STORAGE)
+  notes             String?
+  isActive          Boolean        @default(true)
+  archivedAt        DateTime?      @db.Timestamptz(6)
+  createdAt         DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime       @updatedAt @db.Timestamptz(6)
+
+  user             User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  network          Network                 @relation(fields: [networkId], references: [id], onDelete: Restrict)
+  balanceSnapshots WalletBalanceSnapshot[]
+
+  @@unique([userId, networkId, normalizedAddress])
+  @@index([userId, isActive, archivedAt])
+  @@index([networkId])
+}
+
+model Asset {
+  id              String   @id @default(cuid())
+  networkId       String
+  /// Stable identity per network: "native:<NETWORK>" for native assets or normalized contract address.
+  assetKey        String
+  symbol          String
+  name            String
+  contractAddress String?
+  decimals        Int
+  isNative        Boolean  @default(false)
+  externalId      String?
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+
+  network          Network                 @relation(fields: [networkId], references: [id], onDelete: Restrict)
+  balanceSnapshots WalletBalanceSnapshot[]
+  priceSnapshots   AssetPriceSnapshot[]
+
+  @@unique([networkId, assetKey])
+  @@index([symbol])
+}
+
+model SyncRun {
+  id                String      @id @default(cuid())
+  userId            String
+  status            SyncStatus  @default(PENDING)
+  trigger           SyncTrigger @default(MANUAL)
+  startedAt         DateTime    @default(now()) @db.Timestamptz(6)
+  finishedAt        DateTime?   @db.Timestamptz(6)
+  durationMs        Int?
+  walletsProcessed  Int         @default(0)
+  networksSucceeded Int         @default(0)
+  networksFailed    Int         @default(0)
+  errorSummary      String?
+  metadata          Json?
+
+  user               User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  balanceSnapshots   WalletBalanceSnapshot[]
+  portfolioSnapshots PortfolioSnapshot[]
+
+  @@index([userId, startedAt])
+  @@index([status, startedAt])
+}
+
+model WalletBalanceSnapshot {
+  id             String    @id @default(cuid())
+  walletId       String
+  assetId        String
+  syncRunId      String?
+  quantity       Decimal   @db.Decimal(38, 18)
+  priceUsd       Decimal?  @db.Decimal(38, 18)
+  valueUsd       Decimal?  @db.Decimal(38, 18)
+  priceTimestamp DateTime? @db.Timestamptz(6)
+  source         String
+  fetchedAt      DateTime  @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+
+  wallet  Wallet   @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  asset   Asset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  syncRun SyncRun? @relation(fields: [syncRunId], references: [id], onDelete: SetNull)
+
+  @@index([walletId, fetchedAt])
+  @@index([assetId, fetchedAt])
+  @@index([syncRunId])
+}
+
+model AssetPriceSnapshot {
+  id           String   @id @default(cuid())
+  assetId      String
+  priceUsd     Decimal  @db.Decimal(38, 18)
+  change24hPct Decimal? @db.Decimal(12, 6)
+  high24hUsd   Decimal? @db.Decimal(38, 18)
+  low24hUsd    Decimal? @db.Decimal(38, 18)
+  source       String
+  fetchedAt    DateTime @db.Timestamptz(6)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@index([assetId, fetchedAt])
+  @@index([fetchedAt])
+}
+
+model PortfolioSnapshot {
+  id                  String   @id @default(cuid())
+  userId              String
+  syncRunId           String?
+  totalValueUsd       Decimal  @db.Decimal(38, 18)
+  pricedAssetsCount   Int      @default(0)
+  unpricedAssetsCount Int      @default(0)
+  isComplete          Boolean  @default(true)
+  capturedAt          DateTime @db.Timestamptz(6)
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  syncRun SyncRun? @relation(fields: [syncRunId], references: [id], onDelete: SetNull)
+
+  @@index([userId, capturedAt])
+  @@index([syncRunId])
+}

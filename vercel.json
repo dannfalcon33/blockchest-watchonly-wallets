@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "schedules": {
+    "portfolio-hourly-snapshot": {
+      "schedule": "0 * * * *",
+      "path": "/api/cron/sync",
+      "requestMethod": "POST"
+    }
+  }
+}
